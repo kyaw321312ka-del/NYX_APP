@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -62,7 +62,8 @@ class _PaymentState extends State<_PaymentContent> {
   String currentOption = 'Cash on Delivery';
 
   final TextEditingController input = TextEditingController();
-  File? _transactionImage;
+  Uint8List? _transactionImageBytes;
+  String? _transactionImageName;
 
   final ImagePicker _picker = ImagePicker();
 
@@ -157,8 +158,11 @@ class _PaymentState extends State<_PaymentContent> {
       );
 
       if (image != null && mounted) {
+        final bytes = await image.readAsBytes();
+        if (!mounted) return;
         setState(() {
-          _transactionImage = File(image.path);
+          _transactionImageBytes = bytes;
+          _transactionImageName = image.name;
         });
       }
     } catch (_) {
@@ -177,8 +181,11 @@ class _PaymentState extends State<_PaymentContent> {
       );
 
       if (image != null && mounted) {
+        final bytes = await image.readAsBytes();
+        if (!mounted) return;
         setState(() {
-          _transactionImage = File(image.path);
+          _transactionImageBytes = bytes;
+          _transactionImageName = image.name;
         });
       }
     } catch (_) {
@@ -676,7 +683,8 @@ class _PaymentState extends State<_PaymentContent> {
           setState(() {
             currentOption = value;
             input.clear();
-            _transactionImage = null;
+            _transactionImageBytes = null;
+            _transactionImageName = null;
           });
         },
         child: Column(
@@ -880,7 +888,7 @@ class _PaymentState extends State<_PaymentContent> {
           ),
           const SizedBox(height: 16),
 
-          if (_transactionImage == null)
+          if (_transactionImageBytes == null)
             InkWell(
               onTap: _pickImage,
               borderRadius: BorderRadius.circular(14),
@@ -920,8 +928,8 @@ class _PaymentState extends State<_PaymentContent> {
           else ...[
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
-              child: Image.file(
-                _transactionImage!,
+              child: Image.memory(
+                _transactionImageBytes!,
                 width: double.infinity,
                 height: 190,
                 fit: BoxFit.contain,
@@ -960,7 +968,8 @@ class _PaymentState extends State<_PaymentContent> {
                   child: OutlinedButton.icon(
                     onPressed: () {
                       setState(() {
-                        _transactionImage = null;
+                        _transactionImageBytes = null;
+                        _transactionImageName = null;
                       });
                     },
                     icon: const Icon(Icons.delete_outline_rounded),
@@ -1064,7 +1073,7 @@ class _PaymentState extends State<_PaymentContent> {
   }
 
   Future<void> _processOrder() async {
-    if (_showTransactionInput() && _transactionImage == null) {
+    if (_showTransactionInput() && _transactionImageBytes == null) {
       _showMessage('Please upload transaction slip.', isError: true);
       return;
     }
@@ -1101,7 +1110,8 @@ class _PaymentState extends State<_PaymentContent> {
         totalAmount: _grandTotal,
         token: sessionService.getToken(),
         transactionNumber: input.text.trim(),
-        transactionImage: _transactionImage,
+        transactionImageBytes: _transactionImageBytes,
+        transactionImageName: _transactionImageName,
       ),
     );
   }

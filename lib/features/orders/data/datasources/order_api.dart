@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 import 'package:nyxproject/core/utils/app_constants.dart';
@@ -26,7 +26,8 @@ class OrderApi {
     required List<Map<String, dynamic>> items,
     required double tax,
     required double deliveryFee,
-    File? transactionImage,
+    Uint8List? transactionImageBytes,
+    String? transactionImageName,
     String? transactionNumber,
     String? token,
     String? idempotencyKey,
@@ -63,10 +64,14 @@ class OrderApi {
       request.fields['transaction_number'] = transactionNumber;
     }
 
-    if (transactionImage != null) {
+    if (transactionImageBytes != null) {
       request.fields['has_slip'] = 'true';
       request.files.add(
-        await http.MultipartFile.fromPath('image', transactionImage.path),
+        http.MultipartFile.fromBytes(
+          'image',
+          transactionImageBytes,
+          filename: transactionImageName ?? 'transaction-slip',
+        ),
       );
     }
 

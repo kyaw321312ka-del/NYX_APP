@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 
 class ShopOrderRequest {
   const ShopOrderRequest({
@@ -14,7 +14,8 @@ class ShopOrderRequest {
     required this.totalAmount,
     required this.token,
     this.transactionNumber,
-    this.transactionImage,
+    this.transactionImageBytes,
+    this.transactionImageName,
   });
 
   final int userId;
@@ -29,5 +30,6 @@ class ShopOrderRequest {
   final double totalAmount;
   final String? token;
   final String? transactionNumber;
-  final File? transactionImage;
+  final Uint8List? transactionImageBytes;
+  final String? transactionImageName;
 }
